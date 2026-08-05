@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의학습방 & 수강후기 통합 관리 시스템</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f5ff',
+              100: '#e0ecff',
+              500: '#1A56B8', // 딥블루 포인트 컬러
+              600: '#14428e',
+              700: '#0e2f66',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    
+    /* Smooth Transitions */
+    .fade-enter {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .fade-enter-active {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 250ms ease-out, transform 250ms ease-out;
+    }
+    
+    /* Modal backdrop blur */
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Custom Hide Scrollbar for Touch Swiping */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- ==================== 최상단 네비게이션 ==================== -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Logo & System Title -->
+      <div class="flex items-center space-x-3 flex-shrink-0">
+        <div class="bg-brand-500 text-white w-9 h-9 rounded-lg flex items-center justify-center font-bold shadow-inner">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <div>
+          <span class="font-bold text-base sm:text-lg tracking-tight text-white">학습 플랫폼</span>
+          <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-100 border border-brand-500/30">Prototype</span>
+        </div>
+      </div>
+
+      <!-- 3 Navigation Buttons (Mobile Touch Scrollable) -->
+      <nav class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar py-1">
+        <button id="nav-btn-1" onclick="switchScreen('screen1')" class="nav-btn px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800 active:scale-95">
+          <i class="fa-solid fa-book-open text-brand-500"></i>
+          <span>1. 사용자 학습현황</span>
+        </button>
+
+        <button id="nav-btn-2" onclick="switchScreen('screen2')" class="nav-btn px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800 active:scale-95">
+          <i class="fa-solid fa-star text-amber-400"></i>
+          <span>2. 관심과정</span>
+        </button>
+
+        <button id="nav-btn-3" onclick="switchScreen('screen3')" class="nav-btn px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800 active:scale-95">
+          <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          <span>3. 관리자 어드민</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== 화면 1: [사용자 - 나의 학습방 > 학습현황] ==================== -->
+    <section id="screen1" class="screen-view hidden fade-enter-active space-y-6">
+      
+      <!-- Header Banner & Circular Submenu -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">나의학습방</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">수강 중인 과정의 학습 상태를 확인하고 완료된 과정에 수강후기를 작성할 수 있습니다.</p>
+          </div>
+
+          <!-- Circular Submenu Icons (Mobile Touch Scrollable) -->
+          <div class="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar py-1">
+            <!-- 1. 학습현황 (Active) -->
+            <button onclick="switchScreen('screen1')" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-brand-50 border-2 border-brand-500 flex items-center justify-center text-brand-500 shadow-sm group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-book-bookmark text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs font-bold text-brand-500 mt-2">학습현황</span>
+            </button>
+
+            <!-- 2. 회원정보수정 -->
+            <button onclick="showToast('회원정보수정 페이지 안내', 'info')" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 group-hover:bg-slate-100 group-hover:scale-105 transition-all">
+                <i class="fa-solid fa-user-pen text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs text-slate-600 mt-2">회원정보수정</span>
+            </button>
+
+            <!-- 3. 1:1문의 -->
+            <button onclick="showToast('1:1문의 페이지 안내', 'info')" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-sky-500 group-hover:bg-sky-50 group-hover:scale-105 transition-all">
+                <i class="fa-solid fa-circle-question text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs text-slate-600 mt-2">1:1문의</span>
+            </button>
+
+            <!-- 4. 결제내역 -->
+            <button onclick="showToast('결제내역 페이지 안내', 'info')" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-indigo-500 group-hover:bg-indigo-50 group-hover:scale-105 transition-all">
+                <i class="fa-solid fa-receipt text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs text-slate-600 mt-2">결제내역</span>
+            </button>
+
+            <!-- 5. 불만신고센터 -->
+            <button onclick="showToast('불만신고센터 페이지 안내', 'info')" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-emerald-500 group-hover:bg-emerald-50 group-hover:scale-105 transition-all">
+                <i class="fa-solid fa-clipboard-check text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs text-slate-600 mt-2">불만신고센터</span>
+            </button>
+
+            <!-- 6. 관심과정 -->
+            <button onclick="switchScreen('screen2'); switchScreen2Tab('favoriteCourses');" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-amber-500 group-hover:bg-amber-50 group-hover:scale-105 transition-all">
+                <i class="fa-solid fa-star text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs text-slate-600 mt-2">관심과정</span>
+            </button>
+          </div>
+        </div>
+
+    <!-- Breadcrumb & Top Right View Mode Toggle Icons (List/Grid) -->
+    <div class="flex items-center justify-between pt-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span>나의학습방</span>
+        <i class="fa-solid fa-angle-right text-[10px]"></i>
+        <span class="font-bold text-slate-800">학습현황</span>
+      </div>
+
+      <!-- List / Grid View Switcher Icons (Reference style: ≡ | ⊞) -->
+      <div class="flex items-center gap-2 text-slate-600">
+        <button onclick="setCourseViewMode('list')" id="s1-view-list" class="p-1 hover:text-slate-900 transition-colors" title="리스트형 보기">
+          <i class="fa-solid fa-list-ul text-base sm:text-lg"></i>
+        </button>
+        <span class="text-slate-300 text-xs font-light">|</span>
+        <button onclick="setCourseViewMode('grid')" id="s1-view-grid" class="p-1 hover:text-slate-900 transition-colors" title="그리드형 보기">
+          <i class="fa-solid fa-border-all text-base sm:text-lg"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Status Main Card with [수강중] / [수강종료] Tab distinction -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+    
+    <!-- Header & [수강중] / [수강종료] Tab Switcher (Tabs located below title on the LEFT) -->
+    <div class="border-b border-slate-200 pb-4 mb-6 space-y-3">
+      <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+        학습현황
+      </h2>
+
+      <!-- Tab Toggle Buttons on bottom left below title -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold w-fit">
+        <button onclick="setScreen1Tab('active')" id="s1-tab-active" class="px-4 py-2 rounded-lg transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-play text-[10px]"></i>
+          <span>수강중</span>
+          <span id="s1-active-count" class="ml-1 px-1.5 py-0.2 rounded-full bg-brand-100 text-brand-700 text-[10px]">1</span>
+        </button>
+        <button onclick="setScreen1Tab('completed')" id="s1-tab-completed" class="px-4 py-2 rounded-lg transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-graduation-cap text-[10px]"></i>
+          <span>수강종료</span>
+          <span id="s1-completed-count" class="ml-1 px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 text-[10px]">3</span>
+        </button>
+      </div>
+    </div>
+
+        <!-- Course List Container -->
+        <div id="s1-course-list" class="space-y-4">
+          <!-- Dynamically populated via JS -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 화면 2: [사용자 - 헤더 하단 탭 (관심과정)] ==================== -->
+    <section id="screen2" class="screen-view hidden fade-enter-active space-y-6">
+      
+      <!-- Header Banner & Top Submenu -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">관심과정 및 후기</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">나의 관심 교육 과정 및 작성한 수강후기를 관리할 수 있습니다.</p>
+          </div>
+
+          <!-- Circular Submenu Icons -->
+          <div class="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar py-1">
+            <button onclick="switchScreen('screen1')" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 group-hover:bg-slate-100 group-hover:scale-105 transition-all">
+                <i class="fa-solid fa-book-bookmark text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs text-slate-600 mt-2">학습현황</span>
+            </button>
+
+            <button onclick="showToast('회원정보수정 페이지 안내', 'info')" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 group-hover:bg-slate-100 group-hover:scale-105 transition-all">
+                <i class="fa-solid fa-user-pen text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs text-slate-600 mt-2">회원정보수정</span>
+            </button>
+
+            <button onclick="showToast('1:1문의 페이지 안내', 'info')" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-sky-500 group-hover:bg-sky-50 group-hover:scale-105 transition-all">
+                <i class="fa-solid fa-circle-question text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs text-slate-600 mt-2">1:1문의</span>
+            </button>
+
+            <button onclick="showToast('결제내역 페이지 안내', 'info')" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-indigo-500 group-hover:bg-indigo-50 group-hover:scale-105 transition-all">
+                <i class="fa-solid fa-receipt text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs text-slate-600 mt-2">결제내역</span>
+            </button>
+
+            <button onclick="showToast('불만신고센터 페이지 안내', 'info')" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-emerald-500 group-hover:bg-emerald-50 group-hover:scale-105 transition-all">
+                <i class="fa-solid fa-clipboard-check text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs text-slate-600 mt-2">불만신고센터</span>
+            </button>
+
+            <button onclick="switchScreen('screen2'); switchScreen2Tab('favoriteCourses');" class="group flex flex-col items-center flex-shrink-0">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-brand-50 border-2 border-brand-500 flex items-center justify-center text-brand-500 shadow-sm group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-star text-lg sm:text-xl"></i>
+              </div>
+              <span class="text-[11px] sm:text-xs font-bold text-brand-500 mt-2">관심과정</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 text-xs text-slate-500 pt-4">
+          <span>나의학습방</span>
+          <i class="fa-solid fa-angle-right text-[10px]"></i>
+          <span class="font-bold text-slate-800">관심과정</span>
+        </div>
+
+        <!-- Main Horizon Sub-Tabs: [찜한과정] & [수강후기] -->
+        <div class="flex items-center border-b border-slate-200 gap-6 sm:gap-8 overflow-x-auto no-scrollbar text-sm sm:text-base font-bold pt-4">
+          <button onclick="switchScreen2Tab('favoriteCourses')" id="s2-tab-favoriteCourses" class="pb-3 text-slate-400 hover:text-slate-700 border-b-2 border-transparent whitespace-nowrap transition-all flex items-center gap-2">
+            <i class="fa-regular fa-heart"></i>
+            <span>찜한과정</span>
+          </button>
+          <button onclick="switchScreen2Tab('myReviews')" id="s2-tab-myReviews" class="pb-3 text-brand-500 border-b-2 border-brand-500 whitespace-nowrap transition-all flex items-center gap-2">
+            <i class="fa-solid fa-comment-dots"></i>
+            <span>나의 수강후기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Content Area -->
+      <!-- 1. Tab: 나의 수강후기 -->
+      <div id="s2-content-myReviews" class="space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+          
+          <!-- Header, Search Input, Sort Selector -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5 mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-brand-500"></i>
+                <span>내가 작성한 수강후기</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5" id="s2-review-count">총 0건</p>
+            </div>
+
+            <!-- Search & Sort Controls -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <!-- 과정명 검색 -->
+              <div class="relative min-w-[200px]">
+                <input type="text" id="s2-search-input" oninput="handleScreen2Search(this.value)" placeholder="과정명 검색..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 pl-9 text-xs focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all outline-none" />
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+              </div>
+
+              <!-- 작성일 정렬 -->
+              <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+                <i class="fa-solid fa-arrow-down-short-wide text-slate-400"></i>
+                <select id="s2-sort-select" onchange="handleScreen2Sort(this.value)" class="bg-transparent font-medium text-slate-700 outline-none cursor-pointer">
+                  <option value="desc">최신 작성일 순</option>
+                  <option value="asc">오래된 작성일 순</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Review List Container -->
+          <div id="s2-review-list-container">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Tab: 찜한 과정 -->
+      <div id="s2-content-favoriteCourses" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-8 sm:p-12 text-center">
+        <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-4 border border-amber-200">
+          <i class="fa-regular fa-bookmark text-2xl"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">찜한 관심과정이 없습니다.</h3>
+        <p class="text-xs text-slate-500 mt-1">원하는 교육 과정을 검색 후 관심 과정으로 등록해 보세요.</p>
+      </div>
+
+    </section>
+
+    <!-- ==================== 화면 3: [관리자 - 수강후기 통합 관리] ==================== -->
+    <section id="screen3" class="screen-view hidden fade-enter-active space-y-6">
+      
+      <!-- Admin Header Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5 mb-5">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+              <i class="fa-solid fa-shield-cat text-brand-500"></i>
+              <span>수강후기관리</span>
+            </h1>
+          </div>
+
+          <!-- Data Export Excel Download Button -->
+          <button onclick="exportFilteredReviewsToCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0">
+            <i class="fa-solid fa-file-excel text-sm"></i>
+            <span>엑셀 다운로드</span>
+          </button>
+        </div>
+
+        <!-- Multi Filter Section -->
+        <div class="space-y-4">
+          
+          <!-- Filters Grid Layout -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+            
+            <!-- ① 등록 기간 필터 (Presets & DatePicker) -->
+            <div class="sm:col-span-2 lg:col-span-1 bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+              <label class="block font-bold text-slate-700 text-[11px]">등록 기간 필터</label>
+              <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                <button type="button" onclick="setAdminPeriodPreset('all')" id="period-btn-all" class="admin-period-btn px-2 py-1 text-[11px] font-bold rounded-lg bg-brand-500 text-white shadow-2xs">전체</button>
+                <button type="button" onclick="setAdminPeriodPreset('today')" id="period-btn-today" class="admin-period-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">오늘</button>
+                <button type="button" onclick="setAdminPeriodPreset('1week')" id="period-btn-1week" class="admin-period-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">1주일</button>
+                <button type="button" onclick="setAdminPeriodPreset('1month')" id="period-btn-1month" class="admin-period-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">1개월</button>
+                <button type="button" onclick="setAdminPeriodPreset('3month')" id="period-btn-3month" class="admin-period-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">3개월</button>
+              </div>
+              <div class="flex items-center gap-1 text-[11px] pt-1">
+                <input type="date" id="admin-date-start" onchange="handleAdminFilterChange()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[11px] w-full outline-none focus:ring-1 focus:ring-brand-500" />
+                <span class="text-slate-400">~</span>
+                <input type="date" id="admin-date-end" onchange="handleAdminFilterChange()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[11px] w-full outline-none focus:ring-1 focus:ring-brand-500" />
+              </div>
+            </div>
+
+            <!-- ② 카테고리 (1차) & 과정 선택 (2차 연동) -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+              <label class="block font-bold text-slate-700 text-[11px]">카테고리 및 과정 선택</label>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <span class="text-[10px] text-slate-500 font-medium block mb-1">1차 카테고리</span>
+                  <select id="admin-category-filter" onchange="handleAdminCategoryChange()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-brand-500">
+                    <option value="all">전체 카테고리</option>
+                    <option value="IT/AI">IT / AI 마케팅</option>
+                    <option value="경영/리더십">경영 / 리더십</option>
+                    <option value="직무일반">직무일반 / 기타</option>
+                  </select>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-500 font-medium block mb-1">2차 과정 선택</span>
+                  <select id="admin-course-filter" onchange="handleAdminFilterChange()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-brand-500">
+                    <option value="all">전체 과정</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- ③ 텍스트 검색 (작성자 ID/이름, 키워드) -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+              <label class="block font-bold text-slate-700 text-[11px]">작성자 ID/이름/키워드 검색</label>
+              <div class="relative pt-1">
+                <input type="text" id="admin-search-input" oninput="handleAdminFilterChange()" placeholder="작성자 ID, 이름, 후기내용 검색..." class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 pl-8 text-xs focus:ring-1 focus:ring-brand-500 outline-none" />
+                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-3 text-slate-400 text-xs"></i>
+              </div>
+            </div>
+
+            <!-- ④ 베스트 리뷰 여부 필터 -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+              <label class="block font-bold text-slate-700 text-[11px]">베스트 리뷰 여부</label>
+              <select id="admin-best-filter" onchange="handleAdminFilterChange()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-brand-500">
+                <option value="all">전체 (선정 + 미선정)</option>
+                <option value="best">베스트 리뷰 선정건</option>
+                <option value="normal">미선정건</option>
+              </select>
+            </div>
+
+            <!-- ⑤ 평점 필터 (라디오 형태 체크박스, 중복 선택 가능) -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+              <label class="block font-bold text-slate-700 text-[11px]">평점 필터 (중복 선택 가능)</label>
+              <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                <label class="inline-flex items-center gap-1 bg-white border border-slate-300 rounded-lg px-2 py-1 cursor-pointer text-[11px] hover:border-brand-400">
+                  <input type="checkbox" name="admin-rating-checkbox" value="5" onchange="handleAdminFilterChange()" class="accent-brand-500 cursor-pointer" checked />
+                  <span>5점★</span>
+                </label>
+                <label class="inline-flex items-center gap-1 bg-white border border-slate-300 rounded-lg px-2 py-1 cursor-pointer text-[11px] hover:border-brand-400">
+                  <input type="checkbox" name="admin-rating-checkbox" value="4" onchange="handleAdminFilterChange()" class="accent-brand-500 cursor-pointer" checked />
+                  <span>4점★</span>
+                </label>
+                <label class="inline-flex items-center gap-1 bg-white border border-slate-300 rounded-lg px-2 py-1 cursor-pointer text-[11px] hover:border-brand-400">
+                  <input type="checkbox" name="admin-rating-checkbox" value="3" onchange="handleAdminFilterChange()" class="accent-brand-500 cursor-pointer" checked />
+                  <span>3점★</span>
+                </label>
+                <label class="inline-flex items-center gap-1 bg-white border border-slate-300 rounded-lg px-2 py-1 cursor-pointer text-[11px] hover:border-brand-400">
+                  <input type="checkbox" name="admin-rating-checkbox" value="2" onchange="handleAdminFilterChange()" class="accent-brand-500 cursor-pointer" checked />
+                  <span>2점★</span>
+                </label>
+                <label class="inline-flex items-center gap-1 bg-white border border-slate-300 rounded-lg px-2 py-1 cursor-pointer text-[11px] hover:border-brand-400">
+                  <input type="checkbox" name="admin-rating-checkbox" value="1" onchange="handleAdminFilterChange()" class="accent-brand-500 cursor-pointer" checked />
+                  <span>1점★</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- ⑥ 이상 후기 / 검수 상태 필터 (전체/정상/검수필요 라디오 단일선택) -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+              <label class="block font-bold text-slate-700 text-[11px]">이상후기 필터 (단일 선택)</label>
+              <div class="flex items-center gap-3 pt-1 text-xs text-slate-700">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="admin-inspection-radio" value="all" checked onchange="handleAdminFilterChange()" class="accent-brand-500 cursor-pointer" />
+                  <span>전체</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="admin-inspection-radio" value="approved" onchange="handleAdminFilterChange()" class="accent-brand-500 cursor-pointer" />
+                  <span>정상</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-orange-700">
+                  <input type="radio" name="admin-inspection-radio" value="needs_inspection" onchange="handleAdminFilterChange()" class="accent-brand-500 cursor-pointer" />
+                  <span>⚠️ 검수필요</span>
+                </label>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 검색 영역 하단 간략 통계 지표 단순 텍스트 표기 -->
+          <div class="pt-3 border-t border-slate-200/80 flex items-center justify-start gap-4 text-xs text-slate-600 font-medium flex-wrap">
+            <span><i class="fa-solid fa-comments text-slate-400 mr-1.5"></i>전체 후기 <strong class="text-slate-900 font-extrabold text-sm ml-1" id="admin-stat-total">0</strong>건</span>
+            <span class="text-slate-300">|</span>
+            <span><i class="fa-solid fa-crown text-amber-500 mr-1.5"></i>베스트 리뷰 <strong class="text-amber-600 font-extrabold text-sm ml-1" id="admin-stat-best">0</strong>건</span>
+            <span class="text-slate-300">|</span>
+            <span><i class="fa-solid fa-triangle-exclamation text-orange-500 mr-1.5"></i>검수 필요 <strong class="text-orange-600 font-extrabold text-sm ml-1" id="admin-stat-inspection">0</strong>건</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Data Table Card (Wrapped in overflow-x-auto for Mobile Scrollability) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-table-list text-brand-500"></i>
+              <span>수강후기 모니터링 목록</span>
+            </h2>
+            <span id="admin-filter-result-count" class="text-xs bg-brand-50 text-brand-700 font-bold px-2 py-0.5 rounded-full border border-brand-200">0건</span>
+          </div>
+          <span class="text-xs text-slate-400 hidden sm:inline"><i class="fa-solid fa-hand-pointer mr-1"></i>가로 스크롤 가능</span>
+        </div>
+
+        <div class="overflow-x-auto w-full no-scrollbar">
+          <table class="w-full text-left border-collapse min-w-[900px]">
+            <thead>
+              <tr class="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                <th class="py-3 px-3.5 text-center w-12">번호</th>
+                <th class="py-3 px-3.5 w-28">회원ID/작성자</th>
+                <th class="py-3 px-3.5 min-w-[150px]">과정명 / 카테고리</th>
+                <th class="py-3 px-3.5 w-16 text-center">평점</th>
+                <th class="py-3 px-3.5 min-w-[200px]">후기 내용 요약</th>
+                <th class="py-3 px-3.5 w-28">작성일</th>
+                <th class="py-3 px-3.5 w-32 text-center">베스트 리뷰 선정</th>
+                <th class="py-3 px-3.5 w-28 text-center">검수상태</th>
+                <th class="py-3 px-3.5 w-28 text-center">관리</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body" class="divide-y divide-slate-200 text-xs text-slate-700">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty Table State -->
+        <div id="admin-empty-table" class="hidden py-12 text-center text-slate-400">
+          <i class="fa-solid fa-inbox text-3xl mb-2 text-slate-300"></i>
+          <p class="text-xs font-bold">검색 조건에 일치하는 수강후기가 없습니다.</p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. 수강후기 작성 / 수정 모달 (Responsive Centered Card & Bottom Sheet style on Mobile) -->
+  <div id="review-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center modal-backdrop opacity-0 pointer-events-none transition-opacity duration-300 p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden transform translate-y-full sm:translate-y-0 sm:scale-95 transition-all duration-300 max-h-[90vh] flex flex-col" id="review-modal-box">
+      
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-5 sm:px-6 py-4 flex items-center justify-between flex-shrink-0">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-star text-amber-400"></i>
+          <span id="modal-title-text">수강후기 작성</span>
+        </h3>
+        <button onclick="closeReviewModal()" class="text-slate-400 hover:text-white transition-colors p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto flex-1">
+        
+        <!-- Target Course Info -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-xs">
+          <span class="text-slate-500 block mb-0.5">대상 과정</span>
+          <span class="font-bold text-slate-900 text-sm" id="modal-course-name">시험기능 테스트</span>
+        </div>
+
+        <!-- Interactive Star Rating Picker -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-2">
+            별점 평가 <span class="text-rose-500">*</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <div class="flex text-2xl text-slate-300 cursor-pointer gap-1" id="modal-star-picker">
+              <i class="fa-solid fa-star star-item hover:text-amber-400 transition-colors" data-score="1" onclick="setModalRating(1)"></i>
+              <i class="fa-solid fa-star star-item hover:text-amber-400 transition-colors" data-score="2" onclick="setModalRating(2)"></i>
+              <i class="fa-solid fa-star star-item hover:text-amber-400 transition-colors" data-score="3" onclick="setModalRating(3)"></i>
+              <i class="fa-solid fa-star star-item hover:text-amber-400 transition-colors" data-score="4" onclick="setModalRating(4)"></i>
+              <i class="fa-solid fa-star star-item hover:text-amber-400 transition-colors" data-score="5" onclick="setModalRating(5)"></i>
+            </div>
+            <span class="text-xs font-bold text-amber-600 ml-2" id="modal-rating-score-label">5점 (최고예요!)</span>
+          </div>
+        </div>
+
+        <!-- Textarea Content Input -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">
+            후기 내용 <span class="text-rose-500">*</span>
+          </label>
+          <textarea id="modal-review-text" rows="4" placeholder="강의 내용, 좋았던 점, 아쉬웠던 점 등 정성스러운 후기를 작성해 주세요. (최소 5자 이상)" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Image Attachment Selector -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">이미지 첨부 (선택)</label>
+          
+          <div class="space-y-3">
+            <!-- Option A: Sample Presets -->
+            <div>
+              <span class="text-[11px] text-slate-500 block mb-1">샘플 이미지 선택:</span>
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" onclick="selectSampleImage('')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] text-slate-600 hover:bg-slate-100 flex-shrink-0">
+                  없음
+                </button>
+                <button type="button" onclick="selectSampleImage('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=500&auto=format&fit=crop&q=80')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] text-slate-600 hover:bg-slate-100 flex-shrink-0 flex items-center gap-1">
+                  <i class="fa-solid fa-laptop-code text-brand-500"></i> 학습노트
+                </button>
+                <button type="button" onclick="selectSampleImage('https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=500&auto=format&fit=crop&q=80')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] text-slate-600 hover:bg-slate-100 flex-shrink-0 flex items-center gap-1">
+                  <i class="fa-solid fa-award text-amber-500"></i> 수료증 인증
+                </button>
+                <button type="button" onclick="selectSampleImage('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=500&auto=format&fit=crop&q=80')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] text-slate-600 hover:bg-slate-100 flex-shrink-0 flex items-center gap-1">
+                  <i class="fa-solid fa-book text-emerald-500"></i> 교재사진
+                </button>
+              </div>
+            </div>
+
+            <!-- Option B: File Upload -->
+            <div class="flex items-center gap-3">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors">
+                <i class="fa-solid fa-upload"></i> 파일 선택
+                <input type="file" id="modal-file-input" accept="image/*" onchange="handleFileUpload(event)" class="hidden" />
+              </label>
+              <span class="text-[11px] text-slate-400 truncate max-w-[200px]" id="modal-file-name">선택된 파일 없음</span>
+            </div>
+
+            <!-- Image Preview Thumbnail -->
+            <div id="modal-img-preview-box" class="hidden relative inline-block border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+              <img id="modal-img-preview" src="" alt="미리보기" class="w-20 h-20 sm:w-24 sm:h-24 object-cover" />
+              <button onclick="removeModalImage()" class="absolute top-1 right-1 bg-black/70 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px]">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2 flex-shrink-0">
+        <button onclick="closeReviewModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors">
+          취소
+        </button>
+        <button onclick="saveReviewFromModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white shadow-md shadow-brand-500/20 transition-all">
+          저장
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 4. 작성한 수강후기 보기 모달 -->
+  <div id="view-written-review-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center modal-backdrop opacity-0 pointer-events-none transition-opacity duration-300 p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden transform translate-y-full sm:translate-y-0 sm:scale-95 transition-all duration-300 max-h-[90vh] flex flex-col" id="view-written-review-box">
+      
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-5 sm:px-6 py-4 flex items-center justify-between flex-shrink-0">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-file-lines text-brand-400"></i>
+          <span>작성한 수강후기</span>
+        </h3>
+        <button onclick="closeViewWrittenReviewModal()" class="text-slate-400 hover:text-white transition-colors p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
+        
+        <!-- Target Course Info -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-xs">
+          <span class="text-slate-500 block mb-0.5">과정명</span>
+          <span class="font-bold text-slate-900 text-sm" id="view-modal-course-name">과정명</span>
+        </div>
+
+        <!-- Best Review Badge if best review -->
+        <div id="view-modal-best-badge" class="hidden bg-amber-50 border border-amber-200/80 rounded-xl p-3 flex items-center gap-2 text-xs text-amber-800 font-medium">
+          <i class="fa-solid fa-crown text-amber-500 text-base flex-shrink-0"></i>
+          <div>
+            <span class="font-bold block text-amber-900">베스트 리뷰 선정 과정</span>
+            <span class="text-[11px] text-amber-700">베스트 리뷰로 선정된 후기는 내용 수정 및 삭제가 불가합니다.</span>
+          </div>
+        </div>
+
+        <!-- Rating & Date -->
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <div id="view-modal-stars" class="flex text-amber-400 text-xs"></div>
+            <span id="view-modal-rating-text" class="text-xs font-bold text-slate-700">5.0</span>
+          </div>
+          <span id="view-modal-date" class="text-xs text-slate-400">2026-08-01 10:15</span>
+        </div>
+
+        <!-- Content -->
+        <div class="bg-slate-50/60 p-4 rounded-xl border border-slate-200/60 text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed" id="view-modal-content">
+          후기 내용
+        </div>
+
+        <!-- Image Preview if exists -->
+        <div id="view-modal-img-box" class="hidden">
+          <span class="text-xs font-bold text-slate-700 block mb-1.5">첨부 이미지</span>
+          <img id="view-modal-img" src="" class="w-full max-h-48 object-cover rounded-xl border border-slate-200 cursor-pointer" onclick="openImagePreview(this.src)" />
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2 flex-shrink-0" id="view-modal-footer">
+        <button onclick="closeViewWrittenReviewModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 border border-slate-300 transition-all">닫기</button>
+        <button id="view-modal-edit-btn" onclick="handleEditFromViewModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-2xs transition-all flex items-center gap-1">
+          <i class="fa-solid fa-pen"></i> 수정
+        </button>
+        <button id="view-modal-delete-btn" onclick="handleDeleteFromViewModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-2xs transition-all flex items-center gap-1">
+          <i class="fa-regular fa-trash-can"></i> 삭제
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. 관리자 수강후기 상세보기 모달 -->
+  <div id="admin-review-detail-modal" class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop opacity-0 pointer-events-none transition-opacity duration-300 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden transform scale-95 transition-all duration-300 max-h-[90vh] flex flex-col" id="admin-review-detail-box">
+      
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-5 sm:px-6 py-4 flex items-center justify-between flex-shrink-0">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-file-lines text-brand-400"></i>
+          <span>수강후기 상세 정보</span>
+        </h3>
+        <button onclick="closeAdminReviewDetailModal()" class="text-slate-400 hover:text-white transition-colors p-1 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs text-slate-700 flex-1">
+        
+        <!-- Meta Information Card -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] text-brand-600 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded font-bold" id="admin-modal-category">카테고리</span>
+            <span class="text-[11px] text-slate-500 font-mono" id="admin-modal-date">2026-08-01 10:15</span>
+          </div>
+          <h4 class="font-bold text-slate-900 text-sm" id="admin-modal-coursename">과정명</h4>
+          <div class="flex items-center justify-between pt-1 text-slate-600">
+            <div>작성자: <strong class="text-slate-900" id="admin-modal-author">김학습</strong> (<span class="font-mono text-slate-500" id="admin-modal-userid">user01</span>)</div>
+            <div>평점: <strong class="text-amber-600 text-sm font-extrabold" id="admin-modal-rating">5</strong>점</div>
+          </div>
+        </div>
+
+        <!-- Status Badges & Flag reasons -->
+        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-700">현재 상태:</span>
+            <span id="admin-modal-best-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">★ 베스트 리뷰</span>
+            <span id="admin-modal-insp-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">정상</span>
+          </div>
+        </div>
+
+        <!-- Auto Flag Reason Notice if flagged -->
+        <div id="admin-modal-flag-box" class="hidden bg-orange-50 border border-orange-200 p-3 rounded-xl text-orange-800 text-[11px]">
+          <div class="font-bold flex items-center gap-1 mb-0.5"><i class="fa-solid fa-triangle-exclamation"></i> 시스템 이상 후기 감지 사유</div>
+          <p id="admin-modal-flag-reason" class="text-orange-900"></p>
+        </div>
+
+        <!-- Review Content -->
+        <div class="space-y-1.5">
+          <label class="font-bold text-slate-800 block text-[11px]">후기 내용</label>
+          <div class="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl whitespace-pre-line text-slate-800 leading-relaxed min-h-[100px]" id="admin-modal-content">
+            후기 내용 표출
+          </div>
+        </div>
+
+        <!-- Attached Image if exists -->
+        <div id="admin-modal-img-container" class="space-y-1.5 hidden">
+          <label class="font-bold text-slate-800 block text-[11px]">첨부 이미지</label>
+          <img id="admin-modal-img" src="" class="max-h-56 rounded-xl border border-slate-200 object-cover cursor-pointer" onclick="openImagePreview(this.src)" />
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-slate-50 border-t border-slate-200 px-5 sm:px-6 py-3.5 flex items-center justify-between flex-shrink-0">
+        <button onclick="deleteReviewFromAdminDetailModal()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold rounded-xl transition-colors flex items-center gap-1 cursor-pointer">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>삭제</span>
+        </button>
+        <button onclick="closeAdminReviewDetailModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer">
+          닫기
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 2. 이미지 크게보기 모달 -->
+  <div id="image-modal" class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop opacity-0 pointer-events-none transition-opacity duration-300 p-4" onclick="closeImagePreview()">
+    <div class="relative max-w-3xl w-full max-h-[85vh] flex items-center justify-center" onclick="event.stopPropagation()">
+      <img id="image-modal-src" src="" alt="확대 이미지" class="max-w-full max-h-[80vh] rounded-2xl shadow-2xl object-contain border border-slate-700" />
+      <button onclick="closeImagePreview()" class="absolute -top-10 right-0 text-white hover:text-slate-300 text-xl font-bold">
+        <i class="fa-solid fa-xmark"></i> 닫기
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Popup -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-slate-800 text-xs max-w-sm">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-sm flex-shrink-0"></i>
+    <span id="toast-message">메시지 내용</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    /* ==========================================================================
+       1. Global State Management (Array/Object Synchronized across 3 Screens)
+       ========================================================================== */
+    const STORAGE_KEY = 'LEARNING_ROOM_PROTOTYPE_DATA_V4';
+
+    // Default Initial State
+    const defaultState = {
+      activeScreen: 'screen1', // 'screen1', 'screen2', 'screen3'
+      screen1Tab: 'completed', // 'active' (수강중) or 'completed' (수강종료)
+      viewMode: 'list', // 'list' (리스트형) or 'grid' (그리드형)
+      
+      // Course Info List (Populated with multiple conditions matching reference)
+      courses: [
+        {
+          id: 'c101',
+          name: '개발자가 과정을 테스트 중입니다.',
+          type: 'online',
+          period: '2026.06.11~2026.07.11(0일 남음)',
+          progress: 67,
+          completionStatus: '미수료',
+          status: 'completed'
+        },
+        {
+          id: 'c102',
+          name: '[오프라인] 성과 중심 모던 리더십 마스터 클래스',
+          type: 'offline',
+          period: '2026.04.30~2026.04.30[0일 남음]',
+          location: '[오프라인] 성과 중심 모던 리더십 마스터 클래스',
+          status: 'completed'
+        },
+        {
+          id: 'c103',
+          name: '10배 빠른 성과를 만드는 AI 마케팅 실무 마스터',
+          type: 'online',
+          period: '2026.03.26~2026.09.16(44일 남음)',
+          progress: 100,
+          completionStatus: '수료',
+          status: 'active'
+        },
+        {
+          id: 'c104',
+          name: '시험기능 테스트',
+          type: 'online',
+          period: '2024.08.05~2026.07.31(0일 남음)',
+          progress: 75,
+          completionStatus: '미수료',
+          status: 'completed'
+        }
+      ],
+
+      // Screen 2 Tab & Filter State
+      screen2Tab: 'myReviews', // 'favoriteCourses', 'myReviews'
+      screen2Filter: {
+        search: '',
+        sortOrder: 'desc' // 'desc' (최신순), 'asc' (오래된순)
+      },
+
+      // Admin Filters (6-Type Multi Filters)
+      adminFilter: {
+        periodPreset: 'all', // 'all', 'today', '1week', '1month', '3month'
+        startDate: '',
+        endDate: '',
+        category: 'all', // 'all', 'IT/AI', '경영/리더십', '직무일반'
+        search: '',
+        bestFilter: 'all', // 'all', 'best', 'normal'
+        ratingFilter: 'all', // 'all', '5', '4', '3', '2', '1'
+        inspectionFilter: 'all' // 'all', 'needs_inspection', 'approved', 'blind'
+      },
+
+      // Reviews Array
+      reviews: [
+        {
+          id: 1,
+          userId: 'user01',
+          author: '김학습',
+          courseId: 'c103',
+          courseName: '10배 빠른 성과를 만드는 AI 마케팅 실무 마스터',
+          category: 'IT/AI',
+          rating: 5,
+          content: '100% 진도 수료 완료! 실무에 바로 활용 가능한 마케팅 자동화 팁과 강의 자료가 매우 유익했습니다.',
+          date: '2026-08-01 10:15',
+          status: 'hidden',
+          isBest: false,
+          inspectionStatus: 'approved',
+          isFlagged: false,
+          flagReason: '',
+          rewardStatus: 'pending'
+        },
+        {
+          id: 2,
+          userId: 'user01',
+          author: '김학습',
+          courseId: 'c104',
+          courseName: '시험기능 테스트',
+          category: '직무일반',
+          rating: 5,
+          content: '실무에 바로 적용 가능한 시험기능 핵심 정리 특강이었습니다! 강사님의 꼼꼼한 해설 덕분에 이해가 훨씬 쉬웠습니다.',
+          date: '2026-07-24 14:20',
+          imageUrl: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=500&auto=format&fit=crop&q=80',
+          status: 'visible',
+          isBest: true,
+          inspectionStatus: 'approved',
+          isFlagged: false,
+          flagReason: '',
+          rewardStatus: 'completed'
+        },
+        {
+          id: 3,
+          userId: 'user02',
+          author: '이테스트',
+          courseId: 'c102',
+          courseName: '[오프라인] 성과 중심 모던 리더십 마스터 클래스',
+          category: '경영/리더십',
+          rating: 1,
+          content: '강의 내용이 진짜 너무 최고예요ㅋㅋㅋㅋㅋㅋㅋ아아아아아아아',
+          date: '2026-08-02 09:30',
+          status: 'hidden',
+          isBest: false,
+          inspectionStatus: 'needs_inspection',
+          isFlagged: true,
+          flagReason: '무의미한 반복 문자 감지 (ㅋㅋㅋㅋ, 아아아아)',
+          rewardStatus: 'pending'
+        },
+        {
+          id: 4,
+          userId: 'spammer99',
+          author: '홍길동',
+          courseId: 'c101',
+          courseName: '개발자가 과정을 테스트 중입니다.',
+          category: '직무일반',
+          rating: 1,
+          content: '스팸 광고성 게시물입니다. 클릭하지 마세요.',
+          date: '2026-07-15 18:00',
+          status: 'hidden',
+          isBest: false,
+          inspectionStatus: 'blind',
+          isFlagged: true,
+          flagReason: '금칙어 감지 (스팸/광고)',
+          rewardStatus: 'pending'
+        }
+      ]
+    };
+
+    // Global State Variable
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return { ...defaultState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('LocalStorage load failed:', e);
+      }
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('LocalStorage save failed:', e);
+      }
+      // Re-render UI on data change
+      renderAllScreens();
+    }
+
+    /* Temporary Modal Edit State */
+    let modalRating = 5;
+    let modalSelectedImage = '';
+    let currentEditingCourseId = 'c101';
+
+    /* ==========================================================================
+       2. Navigation & Screen Switching Logic
+       ========================================================================== */
+    function switchScreen(screenId) {
+      appState.activeScreen = screenId;
+      
+      // Update Navigation Buttons Active Styles
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-500', 'text-white', 'shadow-md');
+        btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+      });
+
+      const activeBtn = document.getElementById(`nav-btn-${screenId.replace('screen', '')}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+        activeBtn.classList.add('bg-brand-500', 'text-white', 'shadow-md');
+      }
+
+      // Hide all screens, show active screen
+      document.querySelectorAll('.screen-view').forEach(view => {
+        view.classList.add('hidden');
+      });
+
+      const targetView = document.getElementById(screenId);
+      if (targetView) {
+        targetView.classList.remove('hidden');
+      }
+
+      saveState();
+    }
+
+    function setScreen1Tab(tabStatus) {
+      appState.screen1Tab = tabStatus;
+      renderScreen1();
+    }
+
+    function switchScreen2Tab(tabName) {
+      appState.screen2Tab = tabName;
+      renderScreen2();
+    }
+
+    function handleScreen2Search(keyword) {
+      appState.screen2Filter.search = keyword;
+      renderScreen2();
+    }
+
+    function handleScreen2Sort(sortOrder) {
+      appState.screen2Filter.sortOrder = sortOrder;
+      renderScreen2();
+    }
+
+    /* ==========================================================================
+       3. Main Render Function (Synchronizes Screen 1, 2, and 3)
+       ========================================================================== */
+    function renderAllScreens() {
+      renderScreen1();
+      renderScreen2();
+      renderScreen3();
+    }
+
+    /* --- Render Screen 1: 나의 학습방 (수강중 / 수강종료 구분) --- */
+    function renderScreen1() {
+      const activeTab = appState.screen1Tab || 'completed';
+      const container = document.getElementById('s1-course-list');
+      const btnList = document.getElementById('s1-view-list');
+      const btnGrid = document.getElementById('s1-view-grid');
+      
+      // Update View Mode Toggle Icon Highlights
+      if (btnList && btnGrid) {
+        if (appState.viewMode === 'grid') {
+          btnGrid.className = 'p-1 text-slate-900 font-bold hover:text-slate-900 transition-colors';
+          btnList.className = 'p-1 text-slate-400 hover:text-slate-700 transition-colors';
+        } else {
+          btnList.className = 'p-1 text-slate-900 font-bold hover:text-slate-900 transition-colors';
+          btnGrid.className = 'p-1 text-slate-400 hover:text-slate-700 transition-colors';
+        }
+      }
+
+      if (container) {
+        if (appState.viewMode === 'grid') {
+          container.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+        } else {
+          container.className = 'space-y-4';
+        }
+      }
+
+      // Update Tab Styles
+      const btnActive = document.getElementById('s1-tab-active');
+      const btnCompleted = document.getElementById('s1-tab-completed');
+
+      const activeCourses = appState.courses.filter(c => c.status === 'active');
+      const completedCourses = appState.courses.filter(c => c.status === 'completed');
+
+      document.getElementById('s1-active-count').innerText = activeCourses.length;
+      document.getElementById('s1-completed-count').innerText = completedCourses.length;
+
+      if (activeTab === 'active') {
+        btnActive.className = 'px-4 py-2 rounded-lg transition-all flex items-center gap-1.5 bg-white text-brand-600 shadow-xs font-extrabold';
+        btnCompleted.className = 'px-4 py-2 rounded-lg transition-all flex items-center gap-1.5 text-slate-500 hover:text-slate-800 font-semibold';
+      } else {
+        btnCompleted.className = 'px-4 py-2 rounded-lg transition-all flex items-center gap-1.5 bg-white text-brand-600 shadow-xs font-extrabold';
+        btnActive.className = 'px-4 py-2 rounded-lg transition-all flex items-center gap-1.5 text-slate-500 hover:text-slate-800 font-semibold';
+      }
+
+      const targetList = activeTab === 'active' ? activeCourses : completedCourses;
+
+      if (!container) return;
+
+      if (targetList.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200 col-span-full">
+            <i class="fa-solid fa-box-open text-3xl mb-2 text-slate-300"></i>
+            <p class="text-xs font-medium">해당하는 학습 과정이 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = targetList.map(course => {
+        const userReview = appState.reviews.find(r => r.courseId === course.id);
+        const isBestReview = userReview && userReview.status === 'visible';
+
+        // Fields layout matching exact reference screenshot format
+        let fieldsHtml = '';
+        if (course.type === 'offline') {
+          fieldsHtml = `
+            <div class="space-y-2 text-xs sm:text-sm flex-1">
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                <span class="w-20 font-bold text-slate-700 flex-shrink-0">과 정 명 :</span>
+                <span class="font-bold text-slate-900 text-sm sm:text-base">${course.name}</span>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                <span class="w-20 font-bold text-slate-700 flex-shrink-0">교육일정 :</span>
+                <span class="text-slate-800 font-medium">${course.period}</span>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                <span class="w-20 font-bold text-slate-700 flex-shrink-0">교육장소 :</span>
+                <span class="text-slate-800 font-medium">${course.location || course.name}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          fieldsHtml = `
+            <div class="space-y-2 text-xs sm:text-sm flex-1">
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                <span class="w-20 font-bold text-slate-700 flex-shrink-0">과 정 명 :</span>
+                <span class="font-bold text-slate-900 text-sm sm:text-base">${course.name}</span>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                <span class="w-20 font-bold text-slate-700 flex-shrink-0">수강기간 :</span>
+                <span class="text-slate-800 font-medium">${course.period}</span>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                <span class="w-20 font-bold text-slate-700 flex-shrink-0">학습진도 :</span>
+                <span class="text-slate-800 font-medium">${course.progress}%</span>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                <span class="w-20 font-bold text-slate-700 flex-shrink-0">수료상태 :</span>
+                <span class="text-slate-800 font-medium">${course.completionStatus || (course.progress === 100 ? '수료' : '미수료')}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // Action Buttons matching exact reference screenshot & user requirements
+        let buttonsHtml = '';
+        if (course.type === 'offline') {
+          let reviewBtn = '';
+          if (!userReview) {
+            reviewBtn = `<button onclick="openReviewModal('${course.id}')" class="px-4 py-2 rounded-md text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-2xs transition-all">후기작성</button>`;
+          } else {
+            reviewBtn = `<button onclick="openViewWrittenReviewModal('${course.id}')" class="px-4 py-2 rounded-md text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-2xs transition-all flex items-center gap-1.5"><i class="fa-solid fa-file-lines text-brand-300"></i> 작성후기보기</button>`;
+          }
+
+          buttonsHtml = `
+            <div class="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-2 min-w-[150px] justify-center md:justify-end">
+              <div class="flex items-center gap-2">
+                <span class="px-4 py-2 rounded-md text-xs font-bold bg-slate-400 text-white shadow-2xs">수강종료</span>
+                <button onclick="showToast('접수증을 출력합니다.', 'info')" class="px-4 py-2 rounded-md text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-2xs transition-all">접수증</button>
+              </div>
+              <div>
+                ${reviewBtn}
+              </div>
+            </div>
+          `;
+        } else if (course.status === 'active') {
+          let reviewBtn = '';
+          if (userReview) {
+            reviewBtn = `<button onclick="openViewWrittenReviewModal('${course.id}')" class="px-4 py-2 rounded-md text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-2xs transition-all flex items-center gap-1.5"><i class="fa-solid fa-file-lines text-brand-300"></i> 작성후기보기</button>`;
+          } else {
+            reviewBtn = `<button onclick="openReviewModal('${course.id}')" class="px-4 py-2 rounded-md text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-2xs transition-all">후기작성</button>`;
+          }
+
+          let certBtn = '';
+          if (course.completionStatus === '수료' || course.progress === 100) {
+            certBtn = `<button onclick="showToast('수료증 출력이 시작됩니다.', 'success')" class="px-4 py-2 rounded-md text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-2xs transition-all">수료증 출력</button>`;
+          }
+
+          buttonsHtml = `
+            <div class="flex items-center gap-2 flex-wrap min-w-[200px] justify-start md:justify-end">
+              <button onclick="showToast('${course.name} 학습을 진행합니다.', 'success')" class="px-4 py-2 rounded-md text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-2xs transition-all">학습하기</button>
+              ${certBtn}
+              ${reviewBtn}
+            </div>
+          `;
+        } else {
+          // completed online course
+          let reviewBtn = '';
+          if (!userReview) {
+            reviewBtn = `<button onclick="openReviewModal('${course.id}')" class="px-4 py-2 rounded-md text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-2xs transition-all">후기작성</button>`;
+          } else {
+            reviewBtn = `<button onclick="openViewWrittenReviewModal('${course.id}')" class="px-4 py-2 rounded-md text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-2xs transition-all flex items-center gap-1.5"><i class="fa-solid fa-file-lines text-brand-300"></i> 작성후기보기</button>`;
+          }
+
+          buttonsHtml = `
+            <div class="flex items-center gap-2 flex-wrap min-w-[150px] justify-start md:justify-end">
+              <span class="px-4 py-2 rounded-md text-xs font-bold bg-slate-400 text-white shadow-2xs">수강종료</span>
+              ${reviewBtn}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6 hover:border-brand-300 transition-all">
+            ${fieldsHtml}
+            ${buttonsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setCourseViewMode(mode) {
+      appState.viewMode = mode;
+      saveState();
+      renderScreen1();
+    }
+
+    /* --- Render Screen 2: 관심과정 & 나의 수강후기 --- */
+    function renderScreen2() {
+      const isMyReviews = appState.screen2Tab === 'myReviews';
+
+      const btnFav = document.getElementById('s2-tab-favoriteCourses');
+      const btnRev = document.getElementById('s2-tab-myReviews');
+      const contentFav = document.getElementById('s2-content-favoriteCourses');
+      const contentRev = document.getElementById('s2-content-myReviews');
+
+      if (isMyReviews) {
+        if (btnRev) btnRev.className = 'pb-3 text-brand-500 border-b-2 border-brand-500 whitespace-nowrap transition-all flex items-center gap-2 font-bold';
+        if (btnFav) btnFav.className = 'pb-3 text-slate-400 hover:text-slate-700 border-b-2 border-transparent whitespace-nowrap transition-all flex items-center gap-2 font-semibold';
+        if (contentRev) contentRev.classList.remove('hidden');
+        if (contentFav) contentFav.classList.add('hidden');
+      } else {
+        if (btnFav) btnFav.className = 'pb-3 text-brand-500 border-b-2 border-brand-500 whitespace-nowrap transition-all flex items-center gap-2 font-bold';
+        if (btnRev) btnRev.className = 'pb-3 text-slate-400 hover:text-slate-700 border-b-2 border-transparent whitespace-nowrap transition-all flex items-center gap-2 font-semibold';
+        if (contentFav) contentFav.classList.remove('hidden');
+        if (contentRev) contentRev.classList.add('hidden');
+      }
+
+      const listContainer = document.getElementById('s2-review-list-container');
+      if (!listContainer) return;
+
+      const searchKeyword = (appState.screen2Filter?.search || '').toLowerCase().trim();
+      const sortOrder = appState.screen2Filter?.sortOrder || 'desc';
+
+      // 1. Filter by search keyword
+      let filtered = appState.reviews.filter(rev => {
+        if (!searchKeyword) return true;
+        return rev.courseName.toLowerCase().includes(searchKeyword);
+      });
+
+      // 2. Sort by date
+      filtered.sort((a, b) => {
+        const dateA = new Date(a.date.replace(/-/g, '/'));
+        const dateB = new Date(b.date.replace(/-/g, '/'));
+        return sortOrder === 'desc' ? dateB - dateA : dateA - dateB;
+      });
+
+      const countEl = document.getElementById('s2-review-count');
+      if (countEl) countEl.innerText = `총 ${filtered.length}건`;
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="py-10 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            <i class="fa-solid fa-comment-slash text-2xl mb-2 text-slate-300"></i>
+            <p class="text-xs font-medium">검색 조건에 해당되는 나의 수강후기가 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(rev => {
+        const isBest = rev.status === 'visible';
+
+        const statusBadge = isBest
+          ? `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 inline-flex items-center gap-1.5"><i class="fa-solid fa-crown text-amber-500"></i> 베스트 리뷰 선정</span>`
+          : '';
+
+        // Hide edit & delete buttons / lock icons completely for Best Reviews
+        const editButton = isBest
+          ? ''
+          : `<button onclick="openReviewModalById(${rev.id})" class="px-3 py-1 rounded-lg text-xs font-semibold text-brand-600 hover:bg-brand-50 border border-brand-200 transition-all flex items-center gap-1">
+               <i class="fa-solid fa-pen"></i> 수정
+             </button>`;
+
+        const deleteButton = isBest
+          ? ''
+          : `<button onclick="confirmDeleteReview(${rev.id})" class="px-3 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-all flex items-center gap-1">
+               <i class="fa-regular fa-trash-can"></i> 삭제
+             </button>`;
+
+        const snsShareHtml = `
+          <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200/80 rounded-lg px-2 py-1 text-xs">
+            <span class="text-[11px] font-bold text-slate-500 hidden sm:inline"><i class="fa-solid fa-share-nodes text-brand-500 mr-1"></i>공유:</span>
+            <button onclick="shareReview('kakao', ${rev.id})" class="w-6 h-6 rounded-md bg-amber-400 text-slate-900 flex items-center justify-center hover:opacity-80 transition-opacity" title="카카오톡 공유">
+              <i class="fa-solid fa-comment text-[10px]"></i>
+            </button>
+            <button onclick="shareReview('facebook', ${rev.id})" class="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center hover:opacity-80 transition-opacity" title="페이스북 공유">
+              <i class="fa-brands fa-facebook-f text-[10px]"></i>
+            </button>
+            <button onclick="shareReview('twitter', ${rev.id})" class="w-6 h-6 rounded-md bg-slate-900 text-white flex items-center justify-center hover:opacity-80 transition-opacity" title="X(트위터) 공유">
+              <i class="fa-brands fa-x-twitter text-[10px]"></i>
+            </button>
+            <button onclick="shareReview('link', ${rev.id})" class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center hover:bg-slate-300 transition-colors" title="링크 복사">
+              <i class="fa-solid fa-link text-[10px]"></i>
+            </button>
+          </div>
+        `;
+
+        return `
+          <div class="bg-slate-50/80 rounded-xl border border-slate-200 p-4 sm:p-5 mb-4 shadow-2xs hover:border-brand-300 transition-all">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-200/60">
+              <div>
+                <span class="text-xs font-extrabold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-md border border-brand-100">${rev.courseName}</span>
+                <span class="text-xs text-slate-400 ml-2"><i class="fa-regular fa-clock mr-1"></i>${rev.date}</span>
+              </div>
+
+              <!-- Action buttons & SNS Share -->
+              <div class="flex items-center gap-2 flex-wrap">
+                ${snsShareHtml}
+                ${statusBadge}
+                ${editButton}
+                ${deleteButton}
+              </div>
+            </div>
+
+            <div class="py-3 flex flex-col sm:flex-row gap-4 items-start">
+              ${rev.imageUrl ? `<img src="${rev.imageUrl}" class="w-20 h-20 object-cover rounded-lg border border-slate-200 flex-shrink-0 cursor-pointer" onclick="openImagePreview('${rev.imageUrl}')" />` : ''}
+              <div class="flex-1 space-y-1">
+                <div class="flex items-center gap-1 text-amber-400 text-xs">
+                  ${getStarIconsHtml(rev.rating)}
+                  <span class="font-bold text-slate-700 ml-1">${rev.rating.toFixed(1)}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(rev.content)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleDisabledEditClick() {
+      showToast('베스트 리뷰로 선정된 후기는 수정할 수 없습니다.', 'error');
+    }
+
+    function handleDisabledDeleteClick() {
+      showToast('베스트 리뷰는 삭제 불가합니다. 미선정 상태로 변경 바랍니다.', 'error');
+    }
+
+    /* ==========================================================================
+       3. Auto Validation & Admin Screen 3 Render Logic
+       ========================================================================== */
+    function validateReviewContent(content) {
+      const repeatedCharRegex = /(.)\1{3,}/u; // 4+ repeated chars like ㅋㅋㅋㅋ, 아아아아
+      const forbiddenWords = ['스팸', '광고', '욕설', '바보', '비하', '도박'];
+      
+      const reasons = [];
+      if (content.length < 5) {
+        reasons.push('최소 글자수 미달(5자 미만)');
+      }
+      if (repeatedCharRegex.test(content)) {
+        reasons.push('무의미한 반복 문자 감지 (ㅋㅋㅋㅋ, 아아아아 등)');
+      }
+      for (const word of forbiddenWords) {
+        if (content.includes(word)) {
+          reasons.push(`금칙어 포함 ('${word}')`);
+          break;
+        }
+      }
+
+      return {
+        isFlagged: reasons.length > 0,
+        reason: reasons.join(', ')
+      };
+    }
+
+    function setAdminPeriodPreset(preset) {
+      if (!appState.adminFilter) appState.adminFilter = {};
+      appState.adminFilter.periodPreset = preset;
+      
+      const startInput = document.getElementById('admin-date-start');
+      const endInput = document.getElementById('admin-date-end');
+      
+      if (startInput) startInput.value = '';
+      if (endInput) endInput.value = '';
+      appState.adminFilter.startDate = '';
+      appState.adminFilter.endDate = '';
+
+      document.querySelectorAll('.admin-period-btn').forEach(btn => {
+        btn.className = 'admin-period-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition-all';
+      });
+
+      const activeBtn = document.getElementById(`period-btn-${preset}`);
+      if (activeBtn) {
+        activeBtn.className = 'admin-period-btn px-2 py-1 text-[11px] font-bold rounded-lg bg-brand-500 text-white shadow-2xs transition-all';
+      }
+
+      renderScreen3();
+    }
+
+    /* 1차 카테고리 선택 시 2차 과정 셀렉트박스 옵션 동적 업데이트 */
+    function handleAdminCategoryChange() {
+      const cat = document.getElementById('admin-category-filter')?.value || 'all';
+      const courseSelect = document.getElementById('admin-course-filter');
+      if (!courseSelect) return;
+
+      let courses = appState.courses || [];
+      if (cat !== 'all') {
+        if (cat === 'IT/AI') {
+          courses = courses.filter(c => c.type === 'online' || (c.name && (c.name.includes('AI') || c.name.includes('마케팅'))));
+        } else if (cat === '경영/리더십') {
+          courses = courses.filter(c => c.type === 'offline' || (c.name && (c.name.includes('리더십') || c.name.includes('경영'))));
+        } else if (cat === '직무일반') {
+          courses = courses.filter(c => (c.name && (c.name.includes('시험') || c.name.includes('테스트') || c.name.includes('개발자'))));
+        }
+      }
+
+      let optionsHtml = '<option value="all">전체 과정</option>';
+      courses.forEach(c => {
+        optionsHtml += `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`;
+      });
+      courseSelect.innerHTML = optionsHtml;
+
+      handleAdminFilterChange();
+    }
+
+    function getFilteredAdminReviews() {
+      const search = (document.getElementById('admin-search-input')?.value || appState.adminFilter?.search || '').toLowerCase().trim();
+      const categoryFilter = document.getElementById('admin-category-filter')?.value || 'all';
+      const courseFilter = document.getElementById('admin-course-filter')?.value || 'all';
+      const bestFilter = document.getElementById('admin-best-filter')?.value || 'all';
+
+      // Rating Filter (Multi-choice checkboxes)
+      const ratingBoxes = document.querySelectorAll('input[name="admin-rating-checkbox"]:checked');
+      const selectedRatings = Array.from(ratingBoxes).map(cb => cb.value);
+
+      // Inspection Filter (Radio button single choice: 'all', 'approved', 'needs_inspection')
+      const inspectionRadio = document.querySelector('input[name="admin-inspection-radio"]:checked')?.value || 'all';
+
+      const startDateStr = document.getElementById('admin-date-start')?.value || '';
+      const endDateStr = document.getElementById('admin-date-end')?.value || '';
+      const preset = appState.adminFilter?.periodPreset || 'all';
+
+      const now = new Date();
+
+      return appState.reviews.filter(rev => {
+        // 1. Search (ID, Author, Course, Content)
+        const matchesSearch = !search ||
+          (rev.userId && rev.userId.toLowerCase().includes(search)) ||
+          (rev.author && rev.author.toLowerCase().includes(search)) ||
+          (rev.courseName && rev.courseName.toLowerCase().includes(search)) ||
+          (rev.content && rev.content.toLowerCase().includes(search));
+
+        // 2. Category & Course
+        const matchesCategory = categoryFilter === 'all' || rev.category === categoryFilter || (categoryFilter === '직무일반' && (!rev.category || rev.category === '기타'));
+        const matchesCourse = courseFilter === 'all' || rev.courseId === courseFilter;
+
+        // 3. Best Review
+        const isBest = rev.isBest || rev.status === 'visible';
+        const matchesBest = bestFilter === 'all' || 
+                            (bestFilter === 'best' && isBest) || 
+                            (bestFilter === 'normal' && !isBest);
+
+        // 4. Rating (multi selection)
+        const matchesRating = selectedRatings.length === 0 || selectedRatings.includes(String(rev.rating));
+
+        // 5. Inspection Status (Single choice via Radio buttons)
+        const inspStatus = rev.inspectionStatus || (rev.isFlagged ? 'needs_inspection' : 'approved');
+        let matchesInspection = true;
+        if (inspectionRadio === 'approved') {
+          matchesInspection = (inspStatus === 'approved');
+        } else if (inspectionRadio === 'needs_inspection') {
+          matchesInspection = (inspStatus === 'needs_inspection' || rev.isFlagged === true);
+        }
+
+        // 6. Registration Period
+        let matchesPeriod = true;
+        if (startDateStr || endDateStr) {
+          const revDate = new Date(rev.date.replace(/-/g, '/'));
+          if (startDateStr) {
+            const start = new Date(startDateStr + 'T00:00:00');
+            if (revDate < start) matchesPeriod = false;
+          }
+          if (endDateStr) {
+            const end = new Date(endDateStr + 'T23:59:59');
+            if (revDate > end) matchesPeriod = false;
+          }
+        } else if (preset !== 'all') {
+          const revDate = new Date(rev.date.replace(/-/g, '/'));
+          let targetDate = new Date();
+          if (preset === 'today') {
+            targetDate.setHours(0, 0, 0, 0);
+          } else if (preset === '1week') {
+            targetDate.setDate(now.getDate() - 7);
+          } else if (preset === '1month') {
+            targetDate.setMonth(now.getMonth() - 1);
+          } else if (preset === '3month') {
+            targetDate.setMonth(now.getMonth() - 3);
+          }
+          if (revDate < targetDate) matchesPeriod = false;
+        }
+
+        return matchesSearch && matchesCategory && matchesCourse && matchesBest && matchesRating && matchesInspection && matchesPeriod;
+      });
+    }
+
+    /* --- Render Screen 3: 관리자 수강후기 관리 --- */
+    function renderScreen3() {
+      // 2차 과정 셀렉트 박스 옵션이 기본 상태일 경우 초기화
+      const courseSelect = document.getElementById('admin-course-filter');
+      if (courseSelect && courseSelect.options.length <= 1 && appState.courses && appState.courses.length > 0) {
+        let optionsHtml = '<option value="all">전체 과정</option>';
+        appState.courses.forEach(c => {
+          optionsHtml += `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`;
+        });
+        courseSelect.innerHTML = optionsHtml;
+      }
+
+      const total = appState.reviews.length;
+      const bestCount = appState.reviews.filter(r => r.isBest || r.status === 'visible').length;
+      const inspectionCount = appState.reviews.filter(r => r.inspectionStatus === 'needs_inspection' || (r.isFlagged && r.inspectionStatus !== 'approved')).length;
+
+      const statTotalEl = document.getElementById('admin-stat-total');
+      const statBestEl = document.getElementById('admin-stat-best');
+      const statInspEl = document.getElementById('admin-stat-inspection');
+
+      if (statTotalEl) statTotalEl.innerText = total;
+      if (statBestEl) statBestEl.innerText = bestCount;
+      if (statInspEl) statInspEl.innerText = inspectionCount;
+
+      const filtered = getFilteredAdminReviews();
+      const countBadge = document.getElementById('admin-filter-result-count');
+      if (countBadge) countBadge.innerText = `${filtered.length}건`;
+
+      const tbody = document.getElementById('admin-table-body');
+      const emptyBox = document.getElementById('admin-empty-table');
+
+      if (!tbody) return;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        if (emptyBox) emptyBox.classList.remove('hidden');
+        return;
+      }
+
+      if (emptyBox) emptyBox.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map((rev, index) => {
+        const isBest = rev.isBest || rev.status === 'visible';
+        const inspStatus = rev.inspectionStatus || (rev.isFlagged ? 'needs_inspection' : 'approved');
+
+        let inspBadge = '';
+        if (inspStatus === 'needs_inspection' || (rev.isFlagged && inspStatus !== 'approved')) {
+          inspBadge = `<span class="bg-orange-100 text-orange-800 text-[10px] font-bold px-1.5 py-0.5 rounded border border-orange-300 mr-1" title="${escapeHtml(rev.flagReason || '이상 후기 감지')}"><i class="fa-solid fa-triangle-exclamation mr-0.5"></i>검수필요</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3 px-3.5 text-center font-bold text-slate-400">${index + 1}</td>
+            <td class="py-3 px-3.5">
+              <span class="font-bold text-slate-900 block">${escapeHtml(rev.author)}</span>
+              <span class="text-[10px] text-slate-400 font-mono block">${escapeHtml(rev.userId || 'user01')}</span>
+            </td>
+            <td class="py-3 px-3.5">
+              <span class="font-bold text-slate-800 block leading-tight">${escapeHtml(rev.courseName)}</span>
+              <span class="text-[10px] text-brand-600 bg-brand-50 px-1.5 py-0.2 rounded font-semibold inline-block mt-0.5">${escapeHtml(rev.category || '직무일반')}</span>
+            </td>
+            <td class="py-3 px-3.5 text-center font-extrabold text-slate-800 text-sm">
+              ${rev.rating}
+            </td>
+            <td class="py-3 px-3.5 max-w-xs">
+              <div class="flex items-center gap-1 mb-0.5">
+                ${inspBadge}
+                ${rev.imageUrl ? `<span class="text-[10px] text-brand-600 font-semibold"><i class="fa-solid fa-image mr-0.5"></i>사진</span>` : ''}
+              </div>
+              <p class="truncate text-slate-800 font-medium" title="${escapeHtml(rev.content)}">${escapeHtml(rev.content)}</p>
+            </td>
+            <td class="py-3 px-3.5 text-slate-500 text-[11px] whitespace-nowrap">${rev.date}</td>
+            
+            <!-- Best Review Selection Dropdown -->
+            <td class="py-3 px-3.5 text-center">
+              <select onchange="updateReviewBestStatus(${rev.id}, this.value)" class="bg-white border ${isBest ? 'border-amber-400 text-amber-800 bg-amber-50/90 font-bold' : 'border-slate-300 text-slate-600 bg-slate-50'} rounded-lg px-2 py-1 text-xs outline-none cursor-pointer focus:ring-1 focus:ring-brand-500">
+                <option value="best" ${isBest ? 'selected' : ''}>★ 베스트 리뷰</option>
+                <option value="normal" ${!isBest ? 'selected' : ''}>미선정</option>
+              </select>
+            </td>
+
+            <!-- Inspection Status Actions -->
+            <td class="py-3 px-3.5 text-center">
+              <select onchange="updateReviewInspectionStatus(${rev.id}, this.value)" class="bg-white border ${inspStatus === 'needs_inspection' ? 'border-orange-400 text-orange-800 bg-orange-50 font-bold' : 'border-emerald-300 text-emerald-800 bg-emerald-50 font-bold'} rounded-lg px-2 py-1 text-xs outline-none cursor-pointer focus:ring-1 focus:ring-brand-500">
+                <option value="approved" ${inspStatus === 'approved' ? 'selected' : ''}>정상</option>
+                <option value="needs_inspection" ${inspStatus === 'needs_inspection' ? 'selected' : ''}>⚠️ 검수필요</option>
+              </select>
+            </td>
+
+            <!-- Actions: 상세보기 + 삭제 -->
+            <td class="py-3 px-3.5 text-center whitespace-nowrap">
+              <button onclick="openAdminReviewDetailModal(${rev.id})" class="px-2 py-1 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-md transition-colors mr-1 cursor-pointer" title="상세보기">
+                상세보기
+              </button>
+              <button onclick="confirmDeleteReview(${rev.id})" class="text-rose-500 hover:text-rose-700 p-1 rounded-md hover:bg-rose-50 transition-colors cursor-pointer" title="후기 삭제">
+                <i class="fa-regular fa-trash-can text-sm"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleAdminFilterChange() {
+      renderScreen3();
+    }
+
+    function updateReviewBestStatus(reviewId, val) {
+      const isBest = (val === 'best');
+      const target = appState.reviews.find(r => r.id === reviewId);
+      if (target) {
+        target.isBest = isBest;
+        target.status = isBest ? 'visible' : 'hidden'; // legacy sync
+        saveState();
+        showToast(isBest ? '베스트 리뷰로 선정되었습니다.' : '베스트 리뷰 선정이 해제되었습니다.', 'success');
+      }
+    }
+
+    function updateReviewInspectionStatus(reviewId, status) {
+      const target = appState.reviews.find(r => r.id === reviewId);
+      if (target) {
+        target.inspectionStatus = status;
+        if (status === 'approved') {
+          target.isFlagged = false;
+        }
+        saveState();
+        const statusNames = { 'approved': '정상', 'needs_inspection': '검수필요' };
+        showToast(`후기 검수 상태가 '${statusNames[status] || status}'(으)로 변경되었습니다.`, 'info');
+      }
+    }
+
+    /* 관리자 상세 모달 조작 함수 */
+    let currentAdminDetailReviewId = null;
+
+    function openAdminReviewDetailModal(reviewId) {
+      const rev = appState.reviews.find(r => r.id === reviewId);
+      if (!rev) return;
+      currentAdminDetailReviewId = reviewId;
+
+      const isBest = rev.isBest || rev.status === 'visible';
+      const inspStatus = rev.inspectionStatus || (rev.isFlagged ? 'needs_inspection' : 'approved');
+
+      document.getElementById('admin-modal-category').innerText = rev.category || '직무일반';
+      document.getElementById('admin-modal-date').innerText = rev.date;
+      document.getElementById('admin-modal-coursename').innerText = rev.courseName;
+      document.getElementById('admin-modal-author').innerText = rev.author;
+      document.getElementById('admin-modal-userid').innerText = rev.userId || 'user01';
+      document.getElementById('admin-modal-rating').innerText = rev.rating;
+
+      const bestBadge = document.getElementById('admin-modal-best-badge');
+      if (isBest) {
+        bestBadge.classList.remove('hidden');
+        bestBadge.innerText = '★ 베스트 리뷰';
+      } else {
+        bestBadge.classList.add('hidden');
+      }
+
+      const inspBadge = document.getElementById('admin-modal-insp-badge');
+      if (inspStatus === 'needs_inspection' || rev.isFlagged) {
+        inspBadge.className = 'px-2 py-0.5 rounded text-[11px] font-bold bg-orange-100 text-orange-800 border border-orange-300';
+        inspBadge.innerText = '⚠️ 검수필요';
+      } else {
+        inspBadge.className = 'px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        inspBadge.innerText = '✅ 정상';
+      }
+
+      const flagBox = document.getElementById('admin-modal-flag-box');
+      const flagReason = document.getElementById('admin-modal-flag-reason');
+      if (rev.isFlagged || rev.flagReason) {
+        flagReason.innerText = rev.flagReason || '최소 글자수 미달 또는 이상 후기 감지';
+        flagBox.classList.remove('hidden');
+      } else {
+        flagBox.classList.add('hidden');
+      }
+
+      document.getElementById('admin-modal-content').innerText = rev.content;
+
+      const imgContainer = document.getElementById('admin-modal-img-container');
+      const imgEl = document.getElementById('admin-modal-img');
+      if (rev.imageUrl) {
+        imgEl.src = rev.imageUrl;
+        imgContainer.classList.remove('hidden');
+      } else {
+        imgContainer.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('admin-review-detail-modal');
+      const box = document.getElementById('admin-review-detail-box');
+      modal.classList.remove('pointer-events-none', 'opacity-0');
+      box.classList.remove('scale-95');
+      box.classList.add('scale-100');
+    }
+
+    function closeAdminReviewDetailModal() {
+      const modal = document.getElementById('admin-review-detail-modal');
+      const box = document.getElementById('admin-review-detail-box');
+      if (box) {
+        box.classList.remove('scale-100');
+        box.classList.add('scale-95');
+      }
+      if (modal) {
+        modal.classList.add('opacity-0', 'pointer-events-none');
+      }
+    }
+
+    function deleteReviewFromAdminDetailModal() {
+      if (!currentAdminDetailReviewId) return;
+      const rev = appState.reviews.find(r => r.id === currentAdminDetailReviewId);
+      if (rev && (rev.isBest || rev.status === 'visible')) {
+        showToast('베스트 리뷰는 삭제 불가합니다. 미선정 상태로 변경 바랍니다.', 'error');
+        return;
+      }
+      closeAdminReviewDetailModal();
+      confirmDeleteReview(currentAdminDetailReviewId);
+    }
+
+    /* CSV / Excel Data Export Function */
+    function exportFilteredReviewsToCSV() {
+      const filtered = getFilteredAdminReviews();
+      if (filtered.length === 0) {
+        showToast('다운로드할 검색 결과가 없습니다.', 'error');
+        return;
+      }
+
+      let csvContent = "\uFEFF"; // UTF-8 BOM for Excel
+      csvContent += "번호,회원ID,작성자명,과정명,카테고리,평점,작성일,베스트여부,검수상태,후기내용\n";
+
+      filtered.forEach((rev, idx) => {
+        const isBestText = (rev.isBest || rev.status === 'visible') ? '베스트 선정' : '미선정';
+        let statusText = '정상 승인';
+        if (rev.inspectionStatus === 'needs_inspection' || rev.isFlagged) statusText = '검수 필요';
+        if (rev.inspectionStatus === 'blind') statusText = '블라인드';
+
+        const safeCourse = `"${(rev.courseName || '').replace(/"/g, '""')}"`;
+        const safeContent = `"${(rev.content || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`;
+        const safeAuthor = `"${(rev.author || '').replace(/"/g, '""')}"`;
+        const safeUserId = `"${(rev.userId || 'user01').replace(/"/g, '""')}"`;
+        const safeCategory = `"${(rev.category || '직무일반').replace(/"/g, '""')}"`;
+
+        const row = [
+          idx + 1,
+          safeUserId,
+          safeAuthor,
+          safeCourse,
+          safeCategory,
+          rev.rating,
+          rev.date,
+          isBestText,
+          statusText,
+          safeContent
+        ].join(",");
+
+        csvContent += row + "\n";
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      const dateStr = new Date().toISOString().slice(0, 10);
+      link.setAttribute('download', `수강후기_관리데이터_${dateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`${filtered.length}건의 수강후기 데이터가 엑셀(CSV) 파일로 다운로드되었습니다.`, 'success');
+    }
+
+    /* ==========================================================================
+       4. Review Creation & Editing Modal Logic
+       ========================================================================== */
+    function openReviewModal(courseId = 'c101') {
+      currentEditingCourseId = courseId;
+      const targetCourse = appState.courses.find(c => c.id === courseId) || appState.courses[0];
+      const existing = appState.reviews.find(r => r.courseId === courseId);
+
+      if (existing && existing.status === 'visible') {
+        showToast('베스트 리뷰로 선정된 후기는 수정할 수 없습니다.', 'error');
+        return;
+      }
+
+      const modal = document.getElementById('review-modal');
+      const box = document.getElementById('review-modal-box');
+
+      document.getElementById('modal-course-name').innerText = targetCourse ? targetCourse.name : '시험기능 테스트';
+
+      if (existing) {
+        document.getElementById('modal-title-text').innerText = '수강후기 수정';
+        document.getElementById('modal-review-text').value = existing.content;
+        modalRating = existing.rating;
+        modalSelectedImage = existing.imageUrl || '';
+      } else {
+        document.getElementById('modal-title-text').innerText = '수강후기 작성';
+        document.getElementById('modal-review-text').value = '';
+        modalRating = 5;
+        modalSelectedImage = '';
+      }
+
+      setModalRating(modalRating);
+      updateModalImagePreview();
+
+      modal.classList.remove('pointer-events-none', 'opacity-0');
+      box.classList.remove('translate-y-full', 'scale-95');
+      box.classList.add('translate-y-0', 'scale-100');
+    }
+
+    function openReviewModalById(reviewId) {
+      const rev = appState.reviews.find(r => r.id === reviewId);
+      if (rev) {
+        openReviewModal(rev.courseId);
+      }
+    }
+
+    function closeReviewModal() {
+      const modal = document.getElementById('review-modal');
+      const box = document.getElementById('review-modal-box');
+
+      box.classList.remove('translate-y-0', 'scale-100');
+      box.classList.add('translate-y-full', 'scale-95');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function setModalRating(score) {
+      modalRating = score;
+      const stars = document.querySelectorAll('#modal-star-picker .star-item');
+      stars.forEach((star, idx) => {
+        if (idx < score) {
+          star.classList.remove('text-slate-300');
+          star.classList.add('text-amber-400');
+        } else {
+          star.classList.remove('text-amber-400');
+          star.classList.add('text-slate-300');
+        }
+      });
+
+      const labelMap = {
+        1: '1점 (아쉬워요)',
+        2: '2점 (보통이에요)',
+        3: '3점 (괜찮아요)',
+        4: '4점 (만족스러워요)',
+        5: '5점 (최고예요!)'
+      };
+      document.getElementById('modal-rating-score-label').innerText = labelMap[score] || `${score}점`;
+    }
+
+    function selectSampleImage(url) {
+      modalSelectedImage = url;
+      document.getElementById('modal-file-name').innerText = url ? '샘플 이미지 선택됨' : '선택된 파일 없음';
+      updateModalImagePreview();
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          modalSelectedImage = e.target.result;
+          document.getElementById('modal-file-name').innerText = file.name;
+          updateModalImagePreview();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function removeModalImage() {
+      modalSelectedImage = '';
+      document.getElementById('modal-file-name').innerText = '선택된 파일 없음';
+      document.getElementById('modal-file-input').value = '';
+      updateModalImagePreview();
+    }
+
+    function updateModalImagePreview() {
+      const box = document.getElementById('modal-img-preview-box');
+      const img = document.getElementById('modal-img-preview');
+
+      if (modalSelectedImage) {
+        img.src = modalSelectedImage;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function saveReviewFromModal() {
+      const text = document.getElementById('modal-review-text').value.trim();
+
+      if (text.length < 5) {
+        showToast('후기 내용을 최소 5자 이상 작성해 주세요.', 'error');
+        return;
+      }
+
+      const validation = validateReviewContent(text);
+      const targetCourse = appState.courses.find(c => c.id === currentEditingCourseId) || appState.courses[0];
+      const existingIndex = appState.reviews.findIndex(r => r.courseId === targetCourse.id);
+      const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+      if (existingIndex >= 0) {
+        if (appState.reviews[existingIndex].isBest || appState.reviews[existingIndex].status === 'visible') {
+          showToast('베스트 리뷰로 선정된 후기는 수정할 수 없습니다.', 'error');
+          closeReviewModal();
+          return;
+        }
+
+        // Update
+        appState.reviews[existingIndex].rating = modalRating;
+        appState.reviews[existingIndex].content = text;
+        appState.reviews[existingIndex].imageUrl = modalSelectedImage;
+        appState.reviews[existingIndex].date = nowStr;
+        appState.reviews[existingIndex].isFlagged = validation.isFlagged;
+        appState.reviews[existingIndex].flagReason = validation.reason;
+        if (validation.isFlagged) {
+          appState.reviews[existingIndex].inspectionStatus = 'needs_inspection';
+        }
+        showToast('수강후기가 성공적으로 수정되었습니다.', 'success');
+      } else {
+        // Create new
+        const newReview = {
+          id: Date.now(),
+          userId: 'user01',
+          author: '김학습',
+          courseId: targetCourse.id,
+          courseName: targetCourse.name,
+          category: targetCourse.type === 'offline' ? '경영/리더십' : '직무일반',
+          rating: modalRating,
+          content: text,
+          date: nowStr,
+          imageUrl: modalSelectedImage,
+          status: 'hidden', // 미선정
+          isBest: false,
+          inspectionStatus: validation.isFlagged ? 'needs_inspection' : 'approved',
+          isFlagged: validation.isFlagged,
+          flagReason: validation.reason,
+          rewardStatus: 'pending'
+        };
+        appState.reviews.unshift(newReview);
+        if (validation.isFlagged) {
+          showToast('수강후기가 등록되었습니다. (시스템 자동 검수 대상 포함)', 'info');
+        } else {
+          showToast('수강후기가 성공적으로 등록되었습니다.', 'success');
+        }
+      }
+
+      closeReviewModal();
+      saveState();
+    }
+
+    function confirmDeleteReview(reviewId = null) {
+      const target = reviewId 
+        ? appState.reviews.find(r => r.id === reviewId) 
+        : (appState.reviews.find(r => r.courseId === currentEditingCourseId) || appState.reviews[0] || null);
+
+      if (!target) return;
+
+      if (target.isBest || target.status === 'visible') {
+        showToast('베스트 리뷰는 삭제 불가합니다. 미선정 상태로 변경 바랍니다.', 'error');
+        return;
+      }
+
+      if (confirm("수강후기를 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.")) {
+        appState.reviews = appState.reviews.filter(r => r.id !== target.id);
+        showToast('수강후기가 삭제되었습니다.', 'info');
+        saveState();
+      }
+    }
+
+    /* --- 작성한 수강후기 보기 모달 & SNS 공유 --- */
+    let currentViewReviewId = null;
+
+    function openViewWrittenReviewModal(courseId) {
+      const rev = appState.reviews.find(r => r.courseId === courseId);
+      if (!rev) {
+        showToast('작성된 수강후기가 없습니다.', 'info');
+        return;
+      }
+      currentViewReviewId = rev.id;
+
+      const targetCourse = appState.courses.find(c => c.id === courseId);
+      const courseName = targetCourse ? targetCourse.name : rev.courseName;
+
+      document.getElementById('view-modal-course-name').innerText = courseName;
+      document.getElementById('view-modal-stars').innerHTML = getStarIconsHtml(rev.rating);
+      document.getElementById('view-modal-rating-text').innerText = rev.rating.toFixed(1);
+      document.getElementById('view-modal-date').innerText = rev.date;
+      document.getElementById('view-modal-content').innerText = rev.content;
+
+      const bestBadge = document.getElementById('view-modal-best-badge');
+      const editBtn = document.getElementById('view-modal-edit-btn');
+      const deleteBtn = document.getElementById('view-modal-delete-btn');
+
+      if (rev.status === 'visible') {
+        bestBadge.classList.remove('hidden');
+        editBtn.classList.add('hidden');
+        deleteBtn.classList.add('hidden');
+      } else {
+        bestBadge.classList.add('hidden');
+        editBtn.classList.remove('hidden');
+        deleteBtn.classList.remove('hidden');
+      }
+
+      const imgBox = document.getElementById('view-modal-img-box');
+      const imgEl = document.getElementById('view-modal-img');
+      if (rev.imageUrl) {
+        imgEl.src = rev.imageUrl;
+        imgBox.classList.remove('hidden');
+      } else {
+        imgBox.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('view-written-review-modal');
+      const box = document.getElementById('view-written-review-box');
+      modal.classList.remove('pointer-events-none', 'opacity-0');
+      box.classList.remove('translate-y-full', 'scale-95');
+      box.classList.add('translate-y-0', 'scale-100');
+    }
+
+    function closeViewWrittenReviewModal() {
+      const modal = document.getElementById('view-written-review-modal');
+      const box = document.getElementById('view-written-review-box');
+      box.classList.remove('translate-y-0', 'scale-100');
+      box.classList.add('translate-y-full', 'scale-95');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function handleEditFromViewModal() {
+      if (!currentViewReviewId) return;
+      const rev = appState.reviews.find(r => r.id === currentViewReviewId);
+      closeViewWrittenReviewModal();
+      if (rev) {
+        openReviewModal(rev.courseId);
+      }
+    }
+
+    function handleDeleteFromViewModal() {
+      if (!currentViewReviewId) return;
+      closeViewWrittenReviewModal();
+      confirmDeleteReview(currentViewReviewId);
+    }
+
+    function shareReview(platform, reviewId) {
+      const rev = appState.reviews.find(r => r.id === reviewId);
+      const title = rev ? rev.courseName : '수강후기';
+
+      if (platform === 'link') {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(window.location.href).then(() => {
+            showToast('수강후기 링크가 클립보드에 복사되었습니다.', 'success');
+          }).catch(() => {
+            showToast('수강후기 링크가 클립보드에 복사되었습니다.', 'success');
+          });
+        } else {
+          showToast('수강후기 링크가 클립보드에 복사되었습니다.', 'success');
+        }
+      } else if (platform === 'kakao') {
+        showToast(`'${title}' 후기가 카카오톡으로 공유되었습니다.`, 'success');
+      } else if (platform === 'facebook') {
+        showToast(`'${title}' 후기가 페이스북으로 공유되었습니다.`, 'info');
+      } else if (platform === 'twitter') {
+        showToast(`'${title}' 후기가 X(트위터)로 공유되었습니다.`, 'info');
+      }
+    }
+
+    function updateReviewStatus(reviewId, newStatus) {
+      const target = appState.reviews.find(r => r.id === reviewId);
+      if (target) {
+        target.status = newStatus;
+        showToast(`'${target.courseName}' 후기가 ${newStatus === 'visible' ? '베스트 리뷰로 선정' : '베스트 리뷰 미선정'} 상태로 변경되었습니다.`, 'success');
+        saveState();
+      }
+    }
+
+    function toggleRewardStatus(reviewId) {
+      const target = appState.reviews.find(r => r.id === reviewId);
+      if (target) {
+        target.rewardStatus = target.rewardStatus === 'completed' ? 'pending' : 'completed';
+        showToast(`리워드 상태가 '${target.rewardStatus === 'completed' ? '쿠폰지급완료' : '지급대기'}'로 변경되었습니다.`, 'info');
+        saveState();
+      }
+    }
+
+    /* ==========================================================================
+       5. Utility Helpers
+       ========================================================================== */
+    function getStarIconsHtml(rating) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        if (i <= rating) {
+          html += `<i class="fa-solid fa-star text-amber-400"></i>`;
+        } else {
+          html += `<i class="fa-solid fa-star text-slate-300"></i>`;
+        }
+      }
+      return html;
+    }
+
+    function openImagePreview(src) {
+      document.getElementById('image-modal-src').src = src;
+      const modal = document.getElementById('image-modal');
+      modal.classList.remove('pointer-events-none', 'opacity-0');
+    }
+
+    function closeImagePreview() {
+      const modal = document.getElementById('image-modal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+
+      text.innerText = msg;
+
+      if (type === 'error') {
+        icon.className = 'fa-solid fa-circle-xmark text-rose-400 text-sm flex-shrink-0';
+      } else if (type === 'info') {
+        icon.className = 'fa-solid fa-circle-info text-sky-400 text-sm flex-shrink-0';
+      } else {
+        icon.className = 'fa-solid fa-circle-check text-emerald-400 text-sm flex-shrink-0';
+      }
+
+      toast.classList.remove('translate-y-10', 'opacity-0', 'pointer-events-none');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-10', 'opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /* ==========================================================================
+       6. Initialization on DOM Loaded
+       ========================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      switchScreen(appState.activeScreen || 'screen1');
+      renderAllScreens();
+    });
+  </script>
+</body>
+</html>
